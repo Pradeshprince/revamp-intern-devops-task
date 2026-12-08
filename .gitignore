@@ -17,3 +17,16 @@ npm-debug.log*
 *.tfplan
 
 .DS_Store
+
+# Additional AWS and Terraform security
+.aws/
+*.tfvars.json
+crash.log
+crash.*.log
+
+# SSH private keys
+id_rsa
+id_ed25519
+
+# Local development logs
+*.log
