@@ -161,8 +161,11 @@ pipeline {
         stage('Push to ECR') {
             when { expression { env.IS_DEPLOY_BRANCH == 'true' } }
             steps {
-                sh '''
-                    set -eu
+                sh '''#!/usr/bin/env bash
+                    set -euo pipefail
+
+                    trap 'docker logout "$REGISTRY_HOST" || echo "WARNING: ECR logout failed"' EXIT
+
                     aws ecr get-login-password --region "$AWS_REGION" \
                         | docker login --username AWS --password-stdin "$REGISTRY_HOST"
                     for svc in $SERVICES; do
