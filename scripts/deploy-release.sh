@@ -63,16 +63,20 @@ IMAGE_TAG=$TAG
 NGINX_PORT=$PORT
 ENV
 
-echo "Authenticating with Amazon ECR"
+(
+    trap 'docker logout "$REGISTRY_HOST" || echo "WARNING: ECR logout failed"' EXIT
 
-aws ecr get-login-password --region "$REGION" |
-    docker login --username AWS \
-        --password-stdin "$REGISTRY_HOST"
+    echo "Authenticating with Amazon ECR"
 
-echo "Pulling release $TAG"
+    aws ecr get-login-password --region "$REGION" |
+        docker login --username AWS \
+            --password-stdin "$REGISTRY_HOST"
 
-compose "$RELEASE" config --quiet
-compose "$RELEASE" pull
+    echo "Pulling release $TAG"
+
+    compose "$RELEASE" config --quiet
+    compose "$RELEASE" pull
+)
 
 echo "Deploying release $TAG"
 
